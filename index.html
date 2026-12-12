@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Old Smash — monte e veja seu burger em 3D (demonstração)</title>
+<meta name="description" content="Demonstração: escolha seu smash burger, veja em 3D e em tamanho real na sua mesa.">
+<meta name="theme-color" content="#0d0d0d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 10 10%27%3E%3Ctext y=%278.5%27 font-size=%279%27%3E🍔%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+</head><body>
+<div class="demo">Demonstração</div>
+<header><div class="stamp">Old Smash</div><div class="tag">Se é burger, é Old!</div></header>
+<main>
+ <section>
+  <div class="stage"><canvas id="cv" aria-label="Hambúrguer em 3D, arraste para girar"></canvas>
+   <div class="tools"><button class="chip" id="exp" aria-pressed="false">Separar camadas</button></div>
+   <div class="hint">Arraste para girar · pinça para aproximar</div></div>
+ </section>
+ <section class="info">
+  <h2>Old Smash</h2>
+  <h3 id="nm" hidden></h3><div class="price" id="pr"></div>
+  <p id="ds"></p><div class="ings" id="ings"></div>
+  <div class="btns">
+   <button class="btn pri" id="ar">Ver em tamanho real na minha mesa (AR)</button>
+   <a class="btn sec" id="ped" href="https://pedir.delivery/app/oldsmash/menu" target="_blank" rel="noopener">Pedir no cardápio</a>
+  </div>
+  <p class="note" id="pnote"></p>
+  <p class="note">Valores sujeitos a confirmação. O 3D é uma ilustração: o hambúrguer real pode ter pequenas diferenças.</p>
+ </section>
+</main>
+<dialog id="dlg"><p id="dmsg"></p><div class="btns"><button class="btn pri" onclick="dlg.close()">Entendi</button></div></dialog>
+<footer>Prévia criada por Dante</footer>
+<script type="module">
+import {BURGERS,LAYER_NAMES,brl,PEDIR_URL} from './js/data.js';
+import {BurgerViewer} from './js/viewer.js';
+import {openAR,arSupport,iosPatch} from './js/ar.js';
+const $=id=>document.getElementById(id); const v=new BurgerViewer($('cv')); let cur=null;
+function pick(id){ cur=BURGERS.find(b=>b.id===id); v.set(cur.layers);
+  $('nm').textContent=cur.nome; $('pr').textContent=brl(cur.preco); $('ds').textContent=cur.desc;
+  const names=['Pão',...[...new Set(cur.layers)].map(l=>LAYER_NAMES[l])]; $('ings').innerHTML=names.map(n=>`<span>${n}</span>`).join('');
+  $('pnote').innerHTML=`Ao tocar em “Pedir”, abrimos o cardápio da loja. Lá, escolha o mesmo hambúrguer: <b>${cur.nome}</b>.`;
+   }
+$('exp').onclick=e=>{ const on=e.target.getAttribute('aria-pressed')!=='true'; e.target.setAttribute('aria-pressed',on); v.setExplode(on); };
+$('ar').onclick=()=>{ if(!openAR(cur.id,cur.nome)){ $('dmsg').textContent='A visualização em tamanho real funciona no celular (Android ou iPhone). Abra esta página no seu celular e toque no botão de novo. Aqui você pode girar o hambúrguer em 3D.'; $('dlg').showModal(); } };
+pick('old'); iosPatch($('ar'),'old');
+</script></body></html>
