@@ -21,7 +21,7 @@
   <h3 id="nm" hidden></h3><div class="price" id="pr"></div>
   <p id="ds"></p><div class="ings" id="ings"></div>
   <div class="btns">
-   <button class="btn pri" id="ar">Ver em tamanho real na minha mesa (AR)</button>
+   <button class="btn pri" id="ar">Ver na minha mesa (AR)</button>
    <a class="btn sec" id="ped" href="https://pedir.delivery/app/oldsmash/menu" target="_blank" rel="noopener">Pedir no cardápio</a>
   </div>
   <p class="note" id="pnote"></p>
@@ -34,6 +34,8 @@
 import {BURGERS,LAYER_NAMES,brl,PEDIR_URL} from './js/data.js';
 import {BurgerViewer} from './js/viewer.js';
 import {openAR,arSupport,iosPatch} from './js/ar.js';
+import {openCameraAR} from './js/camera-ar.js';
+import {layersWithExtras as _lw} from './js/data.js';
 const $=id=>document.getElementById(id); const v=new BurgerViewer($('cv')); let cur=null;
 function pick(id){ cur=BURGERS.find(b=>b.id===id); v.set(cur.layers);
   $('nm').textContent=cur.nome; $('pr').textContent=brl(cur.preco); $('ds').textContent=cur.desc;
@@ -41,6 +43,7 @@ function pick(id){ cur=BURGERS.find(b=>b.id===id); v.set(cur.layers);
   $('pnote').innerHTML=`Ao tocar em “Pedir”, abrimos o cardápio da loja. Lá, escolha o mesmo hambúrguer: <b>${cur.nome}</b>.`;
    }
 $('exp').onclick=e=>{ const on=e.target.getAttribute('aria-pressed')!=='true'; e.target.setAttribute('aria-pressed',on); v.setExplode(on); };
-$('ar').onclick=()=>{ if(!openAR(cur.id,cur.nome)){ $('dmsg').textContent='A visualização em tamanho real funciona no celular (Android ou iPhone). Abra esta página no seu celular e toque no botão de novo. Aqui você pode girar o hambúrguer em 3D.'; $('dlg').showModal(); } };
+$('ar').onclick=()=>{ openCameraAR(typeof sel!=='undefined'?_lw(cur.layers,[...sel]):cur.layers,cur.nome); };
+if(arSupport()==='android'){ const b=document.createElement('button'); b.className='btn ghost'; b.textContent='Tentar o AR avançado do Android'; b.onclick=()=>openAR(cur.id,cur.nome); $('ar').insertAdjacentElement('afterend',b); }
 pick('old'); iosPatch($('ar'),'old');
 </script></body></html>

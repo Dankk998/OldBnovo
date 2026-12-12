@@ -10,7 +10,7 @@ export function openAR(id,title){
   }
   if(kind==='android'){
     const glb=new URL(`models/${id}.glb`,location.href).href;
-    const fb=encodeURIComponent(location.href);
+    const fb=encodeURIComponent("https://play.google.com/store/apps/details?id=com.google.ar.core");
     location.href=`intent://arvr.google.com/scene-viewer/1.0?file=${encodeURIComponent(glb)}&mode=ar_preferred&title=${encodeURIComponent(title)}&resizable=false#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;S.browser_fallback_url=${fb};end;`;
     return true;
   }
